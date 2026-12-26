@@ -12,4 +12,4 @@ In **Settings → Pages → Build and deployment**, set **Source** to **GitHub A
 
 Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm run build` to type-check and create the deployable files in `dist/`. Relative paths support both a Pages subdirectory and local preview.
 
-Edit the profile in `src/main.tsx`, demos in `src/Projects.tsx` and styles in `src/style.css`. Static media and the public résumé belong in `public/`. The sharing image is a static snapshot. Update it when the portrait or intro changes.
+Edit the profile in `src/main.tsx`, demos in `src/Projects.tsx` and styles in `src/style.css` and `src/stage.css`. Static media and the public résumé belong in `public/`. The hero uses an AI-enhanced version of the supplied portrait. Its animated signal field and motion controls live in `src/Stage.tsx`. The illustrative booking map is in `src/City.tsx`. The sharing image is a static snapshot. Update it when the portrait or intro changes.

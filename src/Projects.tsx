@@ -1,5 +1,6 @@
+import {City} from './City'
 import {useState, useRef} from 'react'
-import {ArrowUpRight, ArrowRight, ArrowLeft, X, CalendarCheck, MapPin, BellRing, CalendarDays, Fan, Sun, Dices, Database, Smartphone, Monitor, Server, Layers} from 'lucide-react'
+import {ArrowUpRight, ArrowRight, ArrowLeft, X, CalendarCheck, MapPin, BellRing, CalendarDays, Sun, Dices, Database, Smartphone, Monitor, Server, Layers} from 'lucide-react'
 
 const stages = [
   {title:'Find a service',detail:'Search for a nearby provider', icon:MapPin, note:'The customer chooses a saved address, shares their location or selects an area manually. The API uses that location to find nearby services.'},
@@ -22,11 +23,12 @@ export function DoorStep(){
         <a className="link" href="https://github.com/VikramR2007/full_stack_app">GitHub <ArrowUpRight size={17}/></a>
       </div>
     </div>
+    <City stage={stage}/>
     <div className="tour">
       <div className="flex items-center justify-between micro">Booking walkthrough <span>0{stage+1} / 04</span></div>
       <div className="steps flex justify-between">{stages.map(({title,icon:Step},i)=>
         <button key={i} title={title} aria-label={title} aria-pressed={stage===i} onClick={()=>setStage(i)}><Step/></button>)}</div>
-      <div aria-live="polite" className="tourbody"><h4>{title}</h4><p>{note}</p></div>
+      <div aria-live="polite" className="tourbody"><h4 key={title}>{title}</h4><p key={note}>{note}</p></div>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2"><Icon size={15}/>{detail}</div>
         <div className="flex gap-2">{[-1,1].map(d=><button className="step" key={d} aria-label={d===1?'Next step':'Previous step'} onClick={()=>setStage((stage+4+d)%4)}>{d===1?<ArrowRight/>:<ArrowLeft/>}</button>)}</div>
@@ -52,7 +54,20 @@ function Temperature(){
   const [temp,set]=useState(35)
   const on=temp>=30
   return <>
-    <div className="instrument fan"><Fan size={108} strokeWidth={1} className={on?'running':''}/><div><strong>{temp}°C</strong><span className="micro">Fan {on?'on':'off'}</span></div></div>
+    <div className="instrument fan"><svg viewBox="0 0 150 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="blade" x2="1" y2=".6"><stop stopColor="#5895fc"/><stop offset="1" stopColor="#233770"/></linearGradient>
+          <radialGradient id="fanCase"><stop stopColor="#090f22"/><stop offset=".9" stopColor="#081027"/><stop offset="1" stopColor="#314c85"/></radialGradient>
+        </defs>
+        <rect x="4" y="4" width="142" height="142" rx="18" stroke="#6684cc" fill="#132344"/>
+        {[16,134].map(x=>[16,134].map(y=><circle cx={x} cy={y} key={x+','+y} r="4" fill="#070c1b" stroke="#5573ac"/>))}
+        <circle cx="75" cy="75" r="65" fill="url(#fanCase)" stroke={on?'#89dafa':'#485268'}/>
+        <g className={on?'rotor running':'rotor'} style={{animationDuration:(2.2-(temp-30)*.11)+'s'}}>
+          {Array.from({length:7},(_,i)=><path key={i} transform={'rotate('+i*360/7+' 75 75)'} d="M75 75Q28 42 68 16Q82 11 96 20Q70 27 83 70Z" fill="url(#blade)" stroke="#89baff"/>)}
+        </g>
+        <circle cx="75" cy="75" r="17" fill="#15254c" stroke="#92baff"/>
+        <circle cx="75" cy="75" r="5" fill={on?'#8dffed':'#45566c'}/>
+      </svg><div><strong>{temp}°C</strong><span className="micro">Fan {on?'on':'off'}</span></div></div>
     <label>Temperature <input type="range" min="15" max="45" value={temp} onChange={e=>set(+e.target.value)}/></label>
   </>
 }
@@ -65,8 +80,8 @@ function Solar(){
         <path d="M86 62Q160 -18 234 62" stroke="currentColor" strokeDasharray="3 4" fill="none" opacity=".45"/>
         <g transform={'rotate('+angle+' 160 105)'}>
           <Sun x="145" y="5" width="30" height="30" stroke="#ffbc55"/>
-          <path d="M160 39V90M130 50V90M190 50V90" stroke="#ffbc55" strokeDasharray="3 4"/>
-          <rect x="102" y="92" width="116" height="23" fill="#124751" stroke="currentColor" strokeWidth="2" rx="3"/>
+          <path d="M160 39V90M130 50V90M190 50V90" className="lightRays" stroke="#ffbc55" strokeDasharray="3 4"/>
+          <rect x="102" y="92" width="116" height="23" fill="#1b3d87" stroke="currentColor" strokeWidth="2" rx="3"/>
           <path d="M102 103H218 M125 92V115 M148 92V115 M172 92V115 M195 92V115" stroke="currentColor"/>
         </g>
       </svg>
@@ -81,9 +96,10 @@ function Wave(){
     <div className="instrument">
       <svg viewBox="0 0 320 160" role="img" aria-label="Wave over a microstrip cross-section">
         <path d="M10 57H310" stroke="currentColor" strokeDasharray="3 5"/>
-        <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2"/>
+        <path className="scan" d="M0 19V95" stroke="currentColor" opacity=".6"/>
+        <polyline points={points} className="waveform" fill="none" stroke="currentColor" strokeWidth="2"/>
         <path fill="#bf793d" d="M116 96h88v10h-88zM35 135h250v5H35z"/>
-        <path fill="#135454" d="M35 106h250v29H35z"/>
+        <path fill="#183877" d="M35 106h250v29H35z"/>
         <text x="160" y="125" textAnchor="middle" fill="white" fontSize="12">Dielectric substrate</text>
       </svg>
     </div>

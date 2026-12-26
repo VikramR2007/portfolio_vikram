@@ -12,6 +12,6 @@ export default defineConfig({
     }
   }],
   build: { assetsDir: '.', assetsInlineLimit: 0, rollupOptions: {output: {
-    format:'iife', inlineDynamicImports:true, entryFileNames:'portfolio.js', assetFileNames:'[name][extname]'
+    format:'iife', inlineDynamicImports:true, entryFileNames:'portfolio-[hash].js', assetFileNames:'[name][extname]'
   }}}
 })

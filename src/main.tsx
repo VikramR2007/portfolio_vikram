@@ -4,7 +4,9 @@ import {ArrowDown, ArrowUpRight, ArrowUp, Sun, Moon, Download, Github, Linkedin,
 import {gsap} from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {DoorStep, Lab} from './Projects'
+import {Stage, TechStrip, MotionControl} from './Stage'
 import './style.css'
+import './stage.css'
 
 gsap.registerPlugin(ScrollTrigger)
 const sections = ['Home','Projects','About','Experience','Contact']
@@ -35,6 +37,7 @@ function Nav(){
   useEffect(()=>{
     const scroll=()=>{
       setTop(scrollY<20)
+      document.querySelector('header')?.style.setProperty('--progress', String(scrollY/Math.max(1, document.documentElement.scrollHeight-innerHeight)))
       const current=sections.filter(s=>document.getElementById(s.toLowerCase())!.getBoundingClientRect().top<innerHeight*.38)
       setActive(innerHeight+scrollY>=document.documentElement.scrollHeight-3?'Contact':current.at(-1)||'Home')
     }
@@ -60,36 +63,27 @@ function Nav(){
     </div>
   </header>
 }
-function Signal(){
-  const wave=(phase:number)=>Array.from({length:501},(_,i)=>{
-    const t=i/500
-    const amplitude= (Math.sin(t*Math.PI)**2)*(55+28*Math.cos(19*t))
-    return (i?'L':'M')+i*1.4+' '+(100-amplitude*Math.sin(36*t+phase)).toFixed(2)
-  }).join(' ')
-  return <svg className="signal" viewBox="0 0 700 200" aria-hidden="true">
-    <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" opacity=".22"/></pattern></defs>
-    <rect width="700" height="200" fill="url(#grid)"/>
-    <path d="M0 100H700" stroke="currentColor" opacity=".4" strokeDasharray="4 6"/>
-    {Array.from({length:12},(_,i)=><path key={i} d={wave(i*.16)} stroke="currentColor" strokeWidth={i===0?2:1} opacity={i===0?1:.26} fill="none"/>)}
-    <circle r="4" fill="currentColor"><animateMotion dur="6s" repeatCount="indefinite" path={wave(0)}/></circle>
-  </svg>
-}
 function Hero(){
-  return <section id="home">
-    <div className="picture"><img src="./vikram-2600.webp" srcSet="./vikram-1200.webp 1200w, ./vikram-2600.webp 2600w" sizes="(max-width: 680px) 165vw, 110vw" fetchPriority="high" alt="Vikram R in front of a mountain landscape"/></div>
-    <div className="wrap hero">
-      <div className="intro">
-        <div className="eyebrow flex items-center gap-3"><span className="led"/>Electronics &amp; Communication</div>
-        <h1>Vikram R<span>.</span></h1>
-        <p className="tagline">From circuits to <em>software.</em></p>
-        <p className="lead">I’m an engineering student at Kumaraguru College of Technology, building embedded systems and full‑stack applications.</p>
-        <div className="actions flex items-center gap-4"><a className="btn primary" href="#projects">View projects <ArrowDown size={18}/></a><Resume/></div>
-        <Socials/>
+  return <>
+    <section id="home">
+      <Stage/>
+      <div className="wrap hero">
+        <div className="intro">
+          <div className="eyebrow flex items-center gap-3"><svg width="44" height="22" viewBox="0 0 44 22" fill="none" aria-hidden="true"><path d="M0 12h9l4-6 5 13 6-17 5 13 3-3h12" stroke="currentColor" strokeWidth="2"/></svg>Electronics &amp; Communication</div>
+          <h1 aria-label="Vikram R.">{Array.from('Vikram R.').map((letter,i)=><span key={i} aria-hidden="true">{letter}</span>)}</h1>
+          <p className="tagline">From circuits to <em>software.</em></p>
+          <p className="lead">I’m an engineering student at Kumaraguru College of Technology. I build embedded systems and full‑stack applications.</p>
+          <div className="actions flex items-center gap-4"><a className="btn primary" href="#projects">View projects <ArrowDown size={18}/></a><Resume/></div>
+        </div>
+        <div className="base">
+          <Socials/>
+          <a href="#projects" className="scroll micro"><ArrowDown size={16}/> Scroll to explore</a>
+          <MotionControl/>
+        </div>
       </div>
-      <a href="#projects" className="scroll micro"><span/> Scroll to explore</a>
-    </div>
-    <Signal/>
-  </section>
+    </section>
+    <TechStrip/>
+  </>
 }
 function Title({index,label,children}:{index:string,label:string,children:string}){
   return <div className="title reveal"><div className="micro"><span>{index}</span> / {label}</div><h2>{children}<span>.</span></h2></div>
@@ -115,11 +109,25 @@ function App(){
   useEffect(()=>{
     const mm=gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
-      gsap.from('.intro > *',{y:14,opacity:0,stagger:.06,duration:.65,ease:'power2.out',clearProps:'all'})
-      gsap.from('.brand img',{scale:.8,opacity:0,duration:.6})
+      const entrance=gsap.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
+      entrance.from('h1 span',{yPercent:110,rotate:5,duration:.58,stagger:.035},0)
+        .from('.picture',{opacity:0,y:45,duration:1},0)
+        .from('.orbit',{opacity:0,scale:.73,duration:1.25},0)
+        .from('.eyebrow, .tagline, .lead, .actions, .base, .satellites',{opacity:0,y:18,stagger:.065,duration:.65},.25)
+      const parallax=gsap.timeline({scrollTrigger:{trigger:'#home',start:'top top',end:'bottom top',scrub:1,invalidateOnRefresh:true}})
+        .to('.stage',{yPercent:()=>innerWidth>940?10:0,ease:'none'},0).to('.orbit',{rotation:42,ease:'none'},0)
+      function motion(){
+        const pause=document.documentElement.dataset.motion==='off'
+        if(pause) entrance.progress(1)
+        if(pause) parallax.scrollTrigger?.disable()
+        else parallax.scrollTrigger?.enable()
+      }
+      window.addEventListener('motionchange',motion)
+      gsap.from('.city > g:not(.pin)',{y:-26,opacity:0,duration:.55,stagger:.035,ease:'back.out(1.3)',scrollTrigger:{trigger:'.city',start:'top 90%',once:true}})
       document.querySelectorAll('.reveal').forEach(el=>{
         gsap.from(el,{y:24,opacity:0,duration:.55,clearProps:'all',scrollTrigger:{trigger:el,start:'top 98%',once:true}})
       })
+      return ()=>window.removeEventListener('motionchange',motion)
     })
     return ()=>mm.revert()
   },[])
