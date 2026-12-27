@@ -12,9 +12,9 @@ export function DoorStep(){
   const [stage,setStage]=useState(0)
   const modal=useRef<HTMLDialogElement>(null)
   const {icon:Icon,title,detail,note}=stages[stage]
-  return <article className="feature reveal">
+  return <article className="feature">
     <div className="featureCopy">
-      <div className="micro">Featured project / Web + Android</div>
+      <div className="micro">Full stack / Web + Android</div>
       <h3>DoorStep TN</h3>
       <p>One place to find local shops, order products and book services. Customers, shop owners and service providers each get their own tools, connected by a shared API.</p>
       <div className="tags flex flex-wrap gap-2">{['React','TypeScript','Express','PostgreSQL','Kotlin'].map(t=><span key={t}>{t}</span>)}</div>
@@ -54,6 +54,7 @@ function Temperature(){
   const [temp,set]=useState(35)
   const on=temp>=30
   return <>
+    <div className="reading">Switch point <output>30°C</output></div>
     <div className="instrument fan"><svg viewBox="0 0 150 150" aria-hidden="true">
         <defs>
           <linearGradient id="blade" x2="1" y2=".6"><stop stopColor="#5895fc"/><stop offset="1" stopColor="#233770"/></linearGradient>
@@ -74,6 +75,7 @@ function Temperature(){
 function Solar(){
   const [angle,set]=useState(25)
   return <>
+    <div className="reading">Panel direction <output>{angle===0?'Upright':angle<0?'Left':'Right'}</output></div>
     <div className="instrument">
       <svg viewBox="0 0 320 160" role="img" aria-label={'Panel tilted '+angle+' degrees'}>
         <path d="M105 148H215M160 148V105" stroke="currentColor" strokeWidth="4"/>
@@ -93,6 +95,7 @@ function Wave(){
   const [freq,set]=useState(5.8)
   const points=Array.from({length:301},(_,x)=>x+10+','+(57-31*Math.sin(2*Math.PI*x*freq/300))).join(' ')
   return <>
+    <div className="reading">Signal period <output>{(1000/freq).toFixed(1)} ps</output></div>
     <div className="instrument">
       <svg viewBox="0 0 320 160" role="img" aria-label="Wave over a microstrip cross-section">
         <path d="M10 57H310" stroke="currentColor" strokeDasharray="3 5"/>
@@ -119,6 +122,7 @@ function Dice(){
     },75)
   }
   return <>
+    <div className="reading">Counter <output>{rolling?'Counting':'Stopped'}</output></div>
     <div className="instrument">
       <svg viewBox="0 0 320 160" aria-label={'Rolled '+value} role="img">
         {['M49 0h42','M96 6v40','M96 58v40','M49 104h42','M44 58v40','M44 6v40','M49 52h42'].map((d,i)=>
@@ -137,9 +141,9 @@ const demos=[
 ]
 export function Lab(){
   return <div className="lab">
-    <h3>Electronics lab</h3><p>Interactive illustrations of my prototypes and circuit designs. Values are simulated.</p>
+    <h3>Electronics lab</h3><p>Try four simulations based on my prototypes and circuit designs. All readings are illustrative.</p>
     <div className="grid md:grid-cols-2 gap-6">
-      {demos.map(({name,type,body,Demo},i)=><article key={name} className="experiment reveal">
+      {demos.map(({name,type,body,Demo},i)=><article key={name} className="experiment">
         <div className="micro">0{i+1} / {type}</div><h4>{name}</h4><p>{body}</p>
         <div className="demo"><Demo/></div>
       </article>)}

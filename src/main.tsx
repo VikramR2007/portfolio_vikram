@@ -1,15 +1,20 @@
 import {useEffect, useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowDown, ArrowUpRight, ArrowUp, Sun, Moon, Download, Github, Linkedin, Mail, Menu, X, Copy, Check, Cpu, Code2, CircuitBoard, Wrench} from 'lucide-react'
+import {
+  ArrowDownRight, ArrowUpRight, ArrowUp, Sun, Moon, Download, Github, Linkedin,
+  Mail, Menu, X, Copy, Check, Cpu, Code2, CircuitBoard, Radio, GraduationCap,
+  Plus, Minus, Activity, Pause, Play
+} from 'lucide-react'
 import {gsap} from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {DoorStep, Lab} from './Projects'
-import {Stage, TechStrip, MotionControl} from './Stage'
+import {Board} from './Board'
+import {Stage} from './Stage'
 import './style.css'
-import './stage.css'
+import './projects.css'
 
 gsap.registerPlugin(ScrollTrigger)
-const sections = ['Home','Projects','About','Experience','Contact']
+const sections = ['Home','Experience','Projects','About']
 const email='vik2007rajasekar@gmail.com'
 const socials=[
   {name:'GitHub',icon:Github,url:'https://github.com/VikramR2007'},
@@ -17,77 +22,148 @@ const socials=[
   {name:'Email',icon:Mail,url:'mailto:'+email}
 ]
 const skills=[
-  {name:'Embedded systems',icon:Cpu,tools:'Arduino, 8051, Embedded C, sensors and servo motors'},
-  {name:'Circuit design',icon:CircuitBoard,tools:'Proteus, LTspice, ANSYS HFSS and Vivado'},
-  {name:'Programming & tools',icon:Wrench,tools:'C, Python, MATLAB and Keil µVision'},
-  {name:'DoorStep TN stack',icon:Code2,tools:'React, TypeScript, Express, PostgreSQL, Redis and Kotlin'}
+  {name:'PCB design & testing',icon:CircuitBoard,tools:'Autodesk EAGLE, manual routing, ERC, DRC, soldering and multimeter diagnostics'},
+  {name:'Embedded systems',icon:Cpu,tools:'Embedded C, Arduino, 8051, sensors, servo motors and Keil µVision'},
+  {name:'RF & circuit simulation',icon:Radio,tools:'ANSYS HFSS, Proteus, LTspice, Vivado and MATLAB'},
+  {name:'Software development',icon:Code2,tools:'C, Python, React, TypeScript, Express, PostgreSQL, Redis and Kotlin'}
 ]
+const jobs=[
+  {
+    title:'PCB Design & Manufacturing Intern',company:'Sunshiv Electronic Solutions',
+    date:'June 2026',detail:'15–30 June 2026 · Coimbatore · 90 hours',
+    summary:'I designed three PCB layouts in Autodesk EAGLE and assembled and tested two circuits.',
+    work:[
+      'Created schematics, placed components and routed traces for a 555 timer, a network lead tester and an LED sequencer. I ran electrical and design rule checks on the designs.',
+      'Traced the connections on a water-level indicator to understand its circuit. I soldered the indicator and LED sequencer, checked continuity and supply voltage with a multimeter, and verified the outputs.'
+    ]
+  },
+  {
+    title:'Embedded Systems Intern',company:'Techvolt Software Pvt. Ltd.',date:'2025',
+    summary:'I programmed microcontrollers in Embedded C to read sensors and control outputs.',
+    work:['I worked with Arduino and the 8051 architecture, simulated sensor interfaces in Proteus and debugged the control logic in Keil µVision.']
+  }
+]
+
 function Socials(){
-  return <div className="socials flex items-center">{socials.map(({icon:Icon,name,url})=>
+  return <div className="socials flex items-center">{socials.map(({name,icon:Icon,url})=>
     <a href={url} key={name} aria-label={name} title={name}><Icon size={21}/></a>)}</div>
 }
 function Resume(){
-  return <a className="btn secondary" href="./Vikram-R-Resume.pdf" download>Résumé <Download size={17}/></a>
+  return <a className="btn secondary" href="./Vikram-R-Resume.pdf" download><Download size={18}/>Download résumé</a>
 }
+
 function Nav(){
-  const [light,setLight]=useState(document.documentElement.dataset.theme==='light')
+  const [dark,setDark]=useState(document.documentElement.dataset.theme==='dark')
   const [open,setOpen]=useState(false)
   const [active,setActive]=useState('Home')
-  const [top,setTop]=useState(true)
   useEffect(()=>{
-    const scroll=()=>{
-      setTop(scrollY<20)
-      document.querySelector('header')?.style.setProperty('--progress', String(scrollY/Math.max(1, document.documentElement.scrollHeight-innerHeight)))
-      const current=sections.filter(s=>document.getElementById(s.toLowerCase())!.getBoundingClientRect().top<innerHeight*.38)
-      setActive(innerHeight+scrollY>=document.documentElement.scrollHeight-3?'Contact':current.at(-1)||'Home')
+    const update=()=>{
+      const section=sections.filter(s=>document.getElementById(s.toLowerCase())!.getBoundingClientRect().top<innerHeight*.35)
+      setActive(innerHeight+scrollY>=document.documentElement.scrollHeight-3?'Contact':section.at(-1)||'Home')
     }
-    scroll()
-    window.addEventListener('scroll',scroll)
-    return ()=>window.removeEventListener('scroll',scroll)
+    update()
+    window.addEventListener('scroll',update)
+    return ()=>window.removeEventListener('scroll',update)
   },[])
+  useEffect(()=>{
+    if(open) document.querySelector<HTMLAnchorElement>("#navigation a")?.focus({preventScroll:true})
+  },[open])
   function toggle(){
-    const theme=light?'dark':'light'
+    const theme=dark?'light':'dark'
     document.documentElement.dataset.theme=theme
     try{localStorage.setItem('vr-theme',theme)}catch{}
-    setLight(!light)
+    setDark(!dark)
   }
-  return <header className={top&&!open?'':'solid'} onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
+  return <header onKeyDown={e=>{
+    if(e.key==='Escape' && open){
+      setOpen(false)
+      e.currentTarget.querySelector<HTMLButtonElement>('.menu')?.focus()
+    }
+  }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
     <div className="wrap flex items-center justify-between">
       <a className="brand" href="#home" aria-label="Vikram R home" onClick={()=>setOpen(false)}><img src="./vr.svg" alt=""/></a>
       <nav id="navigation" className={open?'opened':''}>{sections.map(s=><a key={s} href={'#'+s.toLowerCase()} aria-current={active===s?'location':undefined} onClick={()=>setOpen(false)}>{s}</a>)}</nav>
       <div className="flex items-center gap-5">
-        <button className="theme" onClick={toggle} aria-label={light?'Use dark theme':'Use light theme'}>{light?<Moon/>:<Sun/>}</button>
-        <a className="talk" href="#contact" onClick={()=>setOpen(false)}>Let’s talk <ArrowUpRight size={17}/></a>
+        <button className="theme" onClick={toggle} aria-label={dark?'Use light theme':'Use dark theme'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
+        <a className="talk" href="#contact" onClick={()=>setOpen(false)}>Contact <ArrowUpRight size={17}/></a>
         <button className="menu" aria-label="Menu" aria-expanded={open} aria-controls="navigation" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       </div>
     </div>
   </header>
 }
+
 function Hero(){
-  return <>
-    <section id="home">
-      <Stage/>
-      <div className="wrap hero">
-        <div className="intro">
-          <div className="eyebrow flex items-center gap-3"><svg width="44" height="22" viewBox="0 0 44 22" fill="none" aria-hidden="true"><path d="M0 12h9l4-6 5 13 6-17 5 13 3-3h12" stroke="currentColor" strokeWidth="2"/></svg>Electronics &amp; Communication</div>
-          <h1 aria-label="Vikram R.">{Array.from('Vikram R.').map((letter,i)=><span key={i} aria-hidden="true">{letter}</span>)}</h1>
-          <p className="tagline">From circuits to <em>software.</em></p>
-          <p className="lead">I’m an engineering student at Kumaraguru College of Technology. I build embedded systems and full‑stack applications.</p>
-          <div className="actions flex items-center gap-4"><a className="btn primary" href="#projects">View projects <ArrowDown size={18}/></a><Resume/></div>
-        </div>
-        <div className="base">
-          <Socials/>
-          <a href="#projects" className="scroll micro"><ArrowDown size={16}/> Scroll to explore</a>
-          <MotionControl/>
-        </div>
+  return <section id="home">
+    <div className="wrap hero">
+      <div className="intro">
+        <div className="eyebrow"><Activity size={22}/>Electronics &amp; Communication</div>
+        <h1>Vikram R<span>.</span></h1>
+        <p className="tagline">Embedded systems &amp; PCB design</p>
+        <p className="lead">I’m an engineering student at Kumaraguru College of Technology. I design circuit boards, program microcontrollers and build web and Android applications.</p>
+        <div className="actions flex items-center gap-3"><a className="btn primary" href="#projects">View projects <ArrowDownRight size={19}/></a><Resume/></div>
+        <div className="base"><Socials/><span><GraduationCap size={18}/>KCT · Class of 2028</span></div>
       </div>
-    </section>
-    <TechStrip/>
-  </>
+      <Stage/>
+    </div>
+  </section>
 }
-function Title({index,label,children}:{index:string,label:string,children:string}){
-  return <div className="title reveal"><div className="micro"><span>{index}</span> / {label}</div><h2>{children}<span>.</span></h2></div>
+
+function Title({index,children}:{index:string,children:string}){
+  return <div className="title"><span className="micro">{index} /</span><h2>{children}</h2></div>
 }
+
+function Experience(){
+  const [expanded,toggle]=useState<number|null>(null)
+  return <section className="block-section wrap split" id="experience">
+    <Title index="01">Experience</Title>
+    <div className="timeline">{jobs.map(({title,company,date,summary,detail,work},i)=>
+      <article key={company} className="job">
+        <h3><button onClick={()=>toggle(expanded===i?null:i)} aria-expanded={expanded===i} aria-controls={'job'+i}>
+          <span><span className="micro">{date}</span>{title}</span>
+          {expanded===i?<Minus/>:<Plus/>}
+        </button></h3>
+        <strong>{company}</strong>
+        <p>{summary}</p>
+        <div id={'job'+i} hidden={expanded!==i}>
+          {detail&&<p className="meta">{detail}</p>}
+          {work.map(item=><p key={item}>{item}</p>)}
+        </div>
+      </article>
+    )}</div>
+  </section>
+}
+
+const views=[['PCB design',Board],['Electronics lab',Lab],['DoorStep TN',DoorStep]] as const
+function Projects(){
+  const [index,setIndex]=useState(0)
+  const [paused,setPaused]=useState(false)
+  const View=views[index][1]
+  return <section id="projects" className="wash" data-paused={paused}>
+    <div className="wrap block-section">
+      <div className="project-heading">
+        <Title index="02">Projects</Title>
+        <button className="motion" onClick={()=>setPaused(!paused)}>{paused?<Play size={14}/>:<Pause size={14}/>}{paused?'Play':'Pause'} motion</button>
+      </div>
+      <div className="switcher" role="group" aria-label="Choose a project collection">
+        {views.map(([name],i)=><button key={name} aria-pressed={index===i} onClick={()=>setIndex(i)}>{name}</button>)}
+      </div>
+      <View/>
+    </div>
+  </section>
+}
+
+function About(){
+  return <section id="about" className="wrap block-section split">
+    <div>
+      <Title index="03">About me</Title>
+      <p className="bio">My solar tracker started with a simple question. How can a small difference in light tell a motor which way to turn?</p>
+      <p className="bio">I enjoy following a signal from a sensor through a circuit and into code. I’m also interested in RF design and how smartphone chips bring many functions onto one piece of silicon.</p>
+      <div className="education"><GraduationCap/><div><h3>Kumaraguru College of Technology</h3><p>B.E. Electronics and Communication Engineering<br/>Expected graduation in 2028</p></div></div>
+    </div>
+    <div>{skills.map(({name,icon:Icon,tools})=><div className="skill flex gap-5" key={name}><Icon/><div><h3>{name}</h3><p>{tools}</p></div></div>)}</div>
+  </section>
+}
+
 function Contact(){
   const [status,setStatus]=useState('')
   async function copy(){
@@ -95,9 +171,9 @@ function Contact(){
     catch{setStatus('Select the address to copy it')}
     window.setTimeout(()=>setStatus(''),3000)
   }
-  return <footer id="contact">
+  return <footer id="contact" className="wash">
     <div className="wrap">
-      <Title index="04" label="Contact">Let’s build something</Title>
+      <Title index="04">Get in touch</Title>
       <div className="email flex items-center gap-3"><a href={'mailto:'+email}>{email} <ArrowUpRight/></a><button onClick={copy} aria-label="Copy email address">{status==='Copied'?<Check/>:<Copy/>}</button></div>
       <div className="feedback" role="status">{status}</div>
       <div className="flex items-center gap-7"><Socials/><Resume/></div>
@@ -109,52 +185,17 @@ function App(){
   useEffect(()=>{
     const mm=gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)',()=>{
-      const entrance=gsap.timeline({defaults:{ease:'power3.out',clearProps:'transform,opacity'}})
-      entrance.from('h1 span',{yPercent:110,rotate:5,duration:.58,stagger:.035},0)
-        .from('.picture',{opacity:0,y:45,duration:1},0)
-        .from('.orbit',{opacity:0,scale:.73,duration:1.25},0)
-        .from('.eyebrow, .tagline, .lead, .actions, .base, .satellites',{opacity:0,y:18,stagger:.065,duration:.65},.25)
-      const parallax=gsap.timeline({scrollTrigger:{trigger:'#home',start:'top top',end:'bottom top',scrub:1,invalidateOnRefresh:true}})
-        .to('.stage',{yPercent:()=>innerWidth>940?10:0,ease:'none'},0).to('.orbit',{rotation:42,ease:'none'},0)
-      function motion(){
-        const pause=document.documentElement.dataset.motion==='off'
-        if(pause) entrance.progress(1)
-        if(pause) parallax.scrollTrigger?.disable()
-        else parallax.scrollTrigger?.enable()
-      }
-      window.addEventListener('motionchange',motion)
-      gsap.from('.city > g:not(.pin)',{y:-26,opacity:0,duration:.55,stagger:.035,ease:'back.out(1.3)',scrollTrigger:{trigger:'.city',start:'top 90%',once:true}})
-      document.querySelectorAll('.reveal').forEach(el=>{
-        gsap.from(el,{y:24,opacity:0,duration:.55,clearProps:'all',scrollTrigger:{trigger:el,start:'top 98%',once:true}})
+      gsap.from('.intro > *, .portrait',{opacity:0,y:12,duration:.5,stagger:.048,ease:'power2.out',clearProps:'transform,opacity'})
+      document.querySelectorAll('.title').forEach(el=>{
+        gsap.from(el,{y:14,duration:.45,clearProps:'transform',scrollTrigger:{trigger:el,start:'top 98%',once:true}})
       })
-      return ()=>window.removeEventListener('motionchange',motion)
     })
     return ()=>mm.revert()
   },[])
   return <>
-    <a className="skip" href="#projects">Skip to projects</a>
+    <a className="skip" href="#experience">Skip to experience</a>
     <Nav/>
-    <main>
-      <Hero/>
-      <section id="projects" className="wrap block-section">
-        <Title index="01" label="Projects">Selected work</Title>
-        <DoorStep/>
-        <Lab/>
-      </section>
-      <section id="about" className="wash"><div className="wrap block-section split">
-        <div>
-          <Title index="02" label="About me">Behind the work</Title>
-          <p className="bio">How does a change in light turn into a moving solar panel? That’s the part of engineering I enjoy most — connecting a physical signal to a decision in code.</p>
-          <p className="bio">I’m studying Electronics and Communication Engineering at Kumaraguru College of Technology. I’m especially interested in microcontrollers, RF circuits and the design of smartphone systems on a chip.</p>
-        </div>
-        <div>{skills.map(({name,icon:Icon,tools})=><div className="skill reveal flex gap-5" key={name}><Icon/><div><h3>{name}</h3><p>{tools}</p></div></div>)}</div>
-      </div></section>
-      <section id="experience" className="wrap block-section">
-        <Title index="03" label="Experience">Experience &amp; education</Title>
-        <div className="record reveal"><div className="micro">2025</div><div><h3>Embedded Systems Intern</h3><strong>Techvolt Software Pvt. Ltd.</strong><p>I programmed sensor inputs and output controls using Embedded C, Arduino and the 8051 architecture. I tested circuits in Proteus and debugged the control logic in Keil µVision.</p></div></div>
-        <div className="record reveal"><div className="micro">Expected 2028</div><div><h3>B.E. Electronics and Communication Engineering</h3><strong>Kumaraguru College of Technology</strong></div></div>
-      </section>
-    </main>
+    <main><Hero/><Experience/><Projects/><About/></main>
     <Contact/>
   </>
 }
